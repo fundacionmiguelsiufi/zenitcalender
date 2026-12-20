@@ -10,22 +10,8 @@ jobs:
   build-and-test:
     runs-on: ubuntu-latest
 
-    services:
-      postgres:
-        image: postgres:15
-        env:
-          POSTGRES_PASSWORD: postgres
-          POSTGRES_DB: zenitcalender
-        ports:
-          - 5432:5432
-        options: >-
-          --health-cmd "pg_isready -U postgres"
-          --health-interval 10s
-          --health-timeout 5s
-          --health-retries 5
-
     env:
-      DATABASE_URL: postgresql://postgres:postgres@localhost:5432/zenitcalender?schema=public
+      DATABASE_URL: "file:./dev.db"
       JWT_SECRET: test-jwt-secret-do-not-use-in-production
       CLIENT_URL: http://localhost:5173
       SMTP_HOST: smtp.ethereal.email
