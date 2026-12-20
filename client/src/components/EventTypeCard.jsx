@@ -1,7 +1,7 @@
 import { Link } from "react-router-dom";
 import { Clock, Calendar, Users, MessageCircle } from "lucide-react";
 
-export function EventTypeCard({ eventType }) {
+export default function EventTypeCard({ eventType }) {
   return (
     <Link
       to={`/event/${eventType.id}`}

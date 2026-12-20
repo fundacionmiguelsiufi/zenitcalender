@@ -16,7 +16,7 @@ function AuthRoute({ children }) {
   return !user ? children : <Navigate to="/" replace />;
 }
 
-export function App() {
+export default function App() {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {

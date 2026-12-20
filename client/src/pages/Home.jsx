@@ -5,7 +5,7 @@ import { EventTypeCard, Loading, Error } from "../components";
 import { Search, Calendar } from "lucide-react";
 import toast from "react-hot-toast";
 
-export function Home() {
+export default function Home() {
   const [eventTypes, setEventTypes] = useState([]);
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState("");

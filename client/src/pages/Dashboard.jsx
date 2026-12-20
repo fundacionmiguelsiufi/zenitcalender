@@ -7,7 +7,7 @@ import { Calendar, Clock, User, LogOut, Mail, ChevronRight } from "lucide-react"
 import toast from "react-hot-toast";
 import { formatDate, formatTime } from "../utils/format";
 
-export function Dashboard() {
+export default function Dashboard() {
   const { user, logout } = useAuth();
   const navigate = useNavigate();
   const [bookings, setBookings] = useState([]);

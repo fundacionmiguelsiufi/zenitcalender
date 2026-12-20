@@ -6,7 +6,7 @@ import { Calendar, Clock, User, Mail, ArrowLeft, CheckCircle } from "lucide-reac
 import toast from "react-hot-toast";
 import { formatDate, formatTime, shortDaysOfWeek } from "../utils/format";
 
-export function Event() {
+export default function Event() {
   const { id } = useParams();
   const navigate = useNavigate();
   const [eventType, setEventType] = useState(null);

@@ -1,4 +1,4 @@
-export function Error({ message = "Ocurrió un error", onRetry }) {
+export default function Error({ message = "Ocurrió un error", onRetry }) {
   return (
     <div className="flex flex-col items-center justify-center py-20 text-center">
       <div className="w-10 h-10 rounded-full bg-red-100 flex items-center justify-center text-red-600 mb-4">

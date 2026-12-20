@@ -5,7 +5,7 @@ import api from "../services/api";
 import { Mail, Lock, User, ArrowRight } from "lucide-react";
 import toast from "react-hot-toast";
 
-export function Register() {
+export default function Register() {
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
