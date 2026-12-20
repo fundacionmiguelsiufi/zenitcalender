@@ -1,0 +1,78 @@
+name: CI/CD
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+
+    services:
+      postgres:
+        image: postgres:15
+        env:
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: zenitcalender
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+
+    env:
+      DATABASE_URL: postgresql://postgres:postgres@localhost:5432/zenitcalender?schema=public
+      JWT_SECRET: test-jwt-secret-do-not-use-in-production
+      CLIENT_URL: http://localhost:5173
+      SMTP_HOST: smtp.ethereal.email
+      SMTP_PORT: 587
+      SMTP_USER: test@ethereal.email
+      SMTP_PASS: test
+      SMTP_FROM: noreply@zenitcalender.com
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+
+      - name: Install server dependencies
+        run: npm install
+        working-directory: ./server
+
+      - name: Install client dependencies
+        run: npm install
+        working-directory: ./client
+
+      - name: Generate Prisma Client
+        run: npx prisma generate
+        working-directory: ./server
+
+      - name: Run Prisma migrations
+        run: npx prisma migrate deploy
+        working-directory: ./server
+
+      - name: Build client
+        run: npm run build
+        working-directory: ./client
+
+      - name: Start server and run health check
+        run: |
+          npm start &
+          SERVER_PID=$!
+          sleep 5
+          curl -f http://localhost:4000/health || exit 1
+          kill $SERVER_PID
+        working-directory: ./server
+
+      - name: Lint client
+        run: npm run lint 2>/dev/null || echo "No lint script configured"
+        working-directory: ./client

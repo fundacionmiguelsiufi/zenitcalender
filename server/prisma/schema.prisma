@@ -1,0 +1,84 @@
+// Esquema de base de datos de ZENITCALENDER
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id        String   @id @default(uuid()) @map("id")
+  email     String   @unique
+  password  String
+  name      String
+  timezone  String   @default("UTC")
+  avatar    String?
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  eventTypes   EventType[]
+  availabilities Availability[]
+  bookings     Booking[] @relation("OwnerBookings")
+  attendeeBookings Booking[] @relation("AttendeeBookings")
+
+  @@map("users")
+}
+
+model EventType {
+  id          String   @id @default(uuid()) @map("id")
+  userId      String   @map("user_id")
+  title       String
+  description String   @default("")
+  duration    Int      // en minutos
+  color       String   @default("#3b82f6")
+  isActive    Boolean  @default(true)
+  createdAt   DateTime @default(now()) @map("created_at")
+  updatedAt   DateTime @updatedAt @map("updated_at")
+
+  user      User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  bookings  Booking[]
+
+  @@map("event_types")
+}
+
+model Availability {
+  id          String   @id @default(uuid()) @map("id")
+  userId      String   @map("user_id")
+  dayOfWeek   Int      // 0 = domingo, 1 = lunes, ... 6 = sábado
+  startTime   String   // HH:mm
+  endTime     String   // HH:mm
+  isActive    Boolean  @default(true)
+  createdAt   DateTime @default(now()) @map("created_at")
+  updatedAt   DateTime @updatedAt @map("updated_at")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("availabilities")
+  @@index([userId, dayOfWeek])
+}
+
+model Booking {
+  id           String   @id @default(uuid()) @map("id")
+  eventTypeId  String   @map("event_type_id")
+  ownerId      String   @map("owner_id")
+  attendeeId   String?  @map("attendee_id")
+  attendeeName String
+  attendeeEmail String
+  startTime    DateTime @map("start_time")
+  endTime      DateTime @map("end_time")
+  timezone     String   @default("UTC")
+  status       String   @default("confirmed") // confirmed, cancelled, completed
+  notes        String   @default("")
+  createdAt    DateTime @default(now()) @map("created_at")
+  updatedAt    DateTime @updatedAt @map("updated_at")
+
+  eventType EventType @relation(fields: [eventTypeId], references: [id], onDelete: Cascade)
+  owner     User      @relation("OwnerBookings", fields: [ownerId], references: [id])
+  attendee  User?     @relation("AttendeeBookings", fields: [attendeeId], references: [id])
+
+  @@map("bookings")
+  @@index([eventTypeId, startTime])
+  @@index([ownerId, startTime])
+}
